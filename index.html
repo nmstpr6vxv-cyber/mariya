@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С днём рождения! 🎂</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;text-align:center;
+  background:linear-gradient(135deg,#2b0a4a,#7a1466,#c2306b,#3b1578);background-size:300% 300%;animation:bg 14s ease infinite;
+  display:flex;align-items:center;justify-content:center;padding:70px 16px 40px;overflow-x:hidden}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.balloon{position:fixed;bottom:-90px;font-size:48px;opacity:.55;pointer-events:none;animation:fly linear infinite}
+@keyframes fly{to{transform:translateY(-120vh) rotate(15deg)}}
+.garland{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.garland i{width:14px;height:20px;margin-top:6px;border-radius:50%;background:var(--c);box-shadow:0 0 16px 4px var(--c);animation:blink 1.6s ease-in-out infinite}
+.garland i:nth-child(even){margin-top:18px;animation-delay:.8s}
+@keyframes blink{50%{opacity:.35}}
+main{position:relative;z-index:1;width:100%;max-width:640px}
+.card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:28px;padding:36px 22px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+.big{font-size:clamp(26px,6vw,40px);line-height:1.35;margin-bottom:28px;text-shadow:0 3px 12px rgba(0,0,0,.3)}
+h1{font-size:clamp(30px,8vw,52px);margin-bottom:16px;color:#ffe27a;text-shadow:0 0 22px rgba(255,190,60,.7);overflow-wrap:anywhere}
+.wish{font-size:clamp(18px,4.5vw,23px);line-height:1.6;margin-bottom:28px}
+.icon{font-size:72px;margin-bottom:18px;display:inline-block;animation:bounce 1.6s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-12px)}}
+.btn{font:inherit;font-size:20px;font-weight:bold;cursor:pointer;border:0;border-radius:50px;padding:16px 34px;margin:7px;
+  color:#4a0b3f;background:linear-gradient(90deg,#ffe27a,#ff9ec4);box-shadow:0 8px 22px rgba(0,0,0,.3);transition:transform .15s}
+.btn:hover{transform:translateY(-3px) scale(1.04)}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.gifts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:8px 0 22px}
+.gift{width:128px;height:128px;border:2px solid rgba(255,255,255,.4);border-radius:22px;background:rgba(255,255,255,.15);cursor:pointer;
+  color:#fff;font:inherit;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .15s,background .15s}
+.gift:hover{transform:translateY(-5px) rotate(-3deg);background:rgba(255,255,255,.28)}
+.gift svg{width:74px;height:74px}
+.frame{display:flex;align-items:center;justify-content:center;height:min(62vh,560px);border-radius:18px;background:rgba(0,0,0,.3);overflow:hidden;touch-action:pan-y}
+.frame img{max-width:100%;max-height:100%;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:scale(.96)}}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;font-size:20px}
+.nav .btn{padding:10px 26px;font-size:26px;margin:0}
+.nav span{min-width:80px}
+.modal{position:fixed;inset:0;z-index:5;background:rgba(10,0,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.modal video{max-width:100%;max-height:80vh;border-radius:16px;background:#000}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+</style>
+</head>
+<body>
+<div class="garland" id="garland"></div>
+
+<main>
+  <section class="card" id="s1">
+    <div class="icon">🎁</div><br>
+    <button class="btn pulse" data-go="s2">Нажми сюда</button>
+  </section>
+
+  <section class="card" id="s2" hidden>
+    <p class="big">Сегодня 27.12.2026<br>а это значит…</p>
+    <button class="btn pulse" data-go="s3">Нажми</button>
+  </section>
+
+  <section class="card" id="s3" hidden>
+    <div class="icon">🎂</div>
+    <h1>С днем рожденияяяя</h1>
+    <p class="wish">Желаю счастья, веселья, удачи, здоровья, отлично сдать сессию!<br>Ну или можем устроить проводы тебе (а не мне)🎂</p>
+    <button class="btn" data-go="gifts">🎁 Выбрать подарок</button>
+    <button class="btn" data-go="gallery">📸 Вспомнить прошлое</button>
+  </section>
+
+  <section class="card" id="gifts" hidden>
+    <p class="big">Выбери свой подарок</p>
+    <div class="gifts" id="giftList"></div>
+    <button class="btn" data-go="s3">← Назад</button>
+  </section>
+
+  <section class="card" id="gallery" hidden>
+    <p class="big" style="margin-bottom:16px">Вспомним прошлое ✨</p>
+    <div class="frame" id="frame"><img id="photo" alt="Фото"></div>
+    <div class="nav">
+      <button class="btn" id="prev" aria-label="Назад">‹</button>
+      <span id="count"></span>
+      <button class="btn" id="next" aria-label="Вперёд">›</button>
+    </div>
+    <button class="btn" data-go="s3">← Назад</button>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <video id="video" controls playsinline></video>
+  <button class="btn" id="close">Закрыть ✕</button>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+// Чтобы добавить фото или видео, положи файл в папку и допиши имя сюда
+const PHOTOS = [1,2,3,4,5,6,7,8,9,10].map(n => `фото/${n}.jpg`);
+const VIDEOS = [1,2,3,4,5].map(n => `видео/${n}.mp4`);
+const $ = id => document.getElementById(id);
+
+// украшения
+for (let i = 0; i < 14; i++) {
+  const b = document.createElement('i');
+  b.style.setProperty('--c', ['#ffe27a','#ff6fae','#6ff0ff','#9dff7a'][i % 4]);
+  $('garland').append(b);
+}
+for (let i = 0; i < 9; i++) {
+  const b = document.createElement('div');
+  b.className = 'balloon';
+  b.textContent = '🎈';
+  b.style.left = (i * 11 + 2) + '%';
+  b.style.animationDuration = (11 + Math.random() * 10) + 's';
+  b.style.animationDelay = (-Math.random() * 15) + 's';
+  document.body.append(b);
+}
+
+// переключение экранов
+document.querySelectorAll('[data-go]').forEach(btn => btn.onclick = () => {
+  const from = btn.closest('section').id, to = btn.dataset.go;
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== to);
+  window.scrollTo(0, 0);
+  if (from === 's2') { boom(); setTimeout(boom, 600); setTimeout(boom, 1300); }
+});
+
+// подарки
+const colors = [['#ff5c8a','#ffe27a'],['#5cc8ff','#fff'],['#9b6bff','#ffd166'],['#4ed39a','#ff7aa8'],['#ffa23e','#7a3cff']];
+VIDEOS.forEach((src, i) => {
+  const [box, rib] = colors[i % colors.length];
+  const b = document.createElement('button');
+  b.className = 'gift';
+  b.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="10" y="28" width="44" height="30" rx="3" fill="${box}"/>
+    <rect x="6" y="18" width="52" height="12" rx="3" fill="${box}" stroke="rgba(0,0,0,.2)"/>
+    <rect x="28" y="18" width="8" height="40" fill="${rib}"/>
+    <path d="M32 18C24 2 8 8 18 16q5 3 14 2C40 2 56 8 46 16q-5 3-14 2" fill="none" stroke="${rib}" stroke-width="4"/>
+  </svg>Подарок ${i + 1}`;
+  b.onclick = () => {
+    $('modal').hidden = false;
+    $('video').src = src;
+    $('video').play().catch(() => {});
+    boom();
+  };
+  $('giftList').append(b);
+});
+function closeVideo() {
+  $('video').pause();
+  $('video').removeAttribute('src');
+  $('video').load();
+  $('modal').hidden = true;
+}
+$('close').onclick = closeVideo;
+$('modal').onclick = e => { if (e.target === $('modal')) closeVideo(); };
+
+// галерея
+let cur = 0;
+function show(n) {
+  cur = (n + PHOTOS.length) % PHOTOS.length;
+  const img = $('photo');
+  img.style.animation = 'none'; img.offsetWidth; img.style.animation = '';
+  img.src = PHOTOS[cur];
+  $('count').textContent = `${cur + 1} / ${PHOTOS.length}`;
+}
+show(0);
+$('prev').onclick = () => show(cur - 1);
+$('next').onclick = () => show(cur + 1);
+let startX = null;
+$('frame').addEventListener('touchstart', e => startX = e.touches[0].clientX, {passive: true});
+$('frame').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - startX;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('modal').hidden) closeVideo();
+  if ($('gallery').hidden) return;
+  if (e.key === 'ArrowLeft') show(cur - 1);
+  if (e.key === 'ArrowRight') show(cur + 1);
+});
+
+// конфетти
+const cv = $('confetti'), ctx = cv.getContext('2d');
+let parts = [], running = false;
+function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+function boom() {
+  for (let i = 0; i < 160; i++) {
+    const left = i % 2 === 0;
+    parts.push({
+      x: left ? 0 : cv.width, y: cv.height * .75,
+      vx: (left ? 1 : -1) * (2 + Math.random() * cv.width / 90),
+      vy: -(6 + Math.random() * Math.sqrt(cv.height) * .5),
+      r: Math.random() * 6, spin: Math.random() * .3 - .15,
+      color: `hsl(${Math.random() * 360},95%,62%)`,
+      emoji: i % 12 === 0 ? (i % 24 ? '🍬' : '🎊') : null
+    });
+  }
+  if (!running) { running = true; requestAnimationFrame(draw); }
+}
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.y < cv.height + 40);
+  for (const p of parts) {
+    p.vy += .25; p.vx *= .985; p.vy *= .99;
+    p.x += p.vx; p.y += p.vy; p.r += p.spin;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+    if (p.emoji) { ctx.font = '28px sans-serif'; ctx.fillText(p.emoji, -14, 10); }
+    else { ctx.fillStyle = p.color; ctx.fillRect(-5, -3, 10, 6 + Math.sin(p.r * 4) * 4); }
+    ctx.restore();
+  }
+  if (parts.length) requestAnimationFrame(draw); else running = false;
+}
+</script>
+</body>
+</html>
